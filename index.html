@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; }
+        #weather { margin: 20px; }
+        input[type="text"] { padding: 10px; width: 200px; }
+        button { padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Weather Dashboard</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name" />
+    <button onclick="fetchWeather()">Get Weather</button>
+    <div id="weather"></div>
+    <script>
+        async function fetchWeather() {
+            const city = document.getElementById('cityInput').value;
+            const apiKey = 'YOUR_API_KEY'; // Replace with your OpenWeatherMap API Key
+            const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+            const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`;
+
+            const currentWeatherRes = await fetch(currentWeatherUrl);
+            const forecastRes = await fetch(forecastUrl);
+
+            if (currentWeatherRes.ok && forecastRes.ok) {
+                const currentWeather = await currentWeatherRes.json();
+                const forecast = await forecastRes.json();
+                displayWeather(currentWeather, forecast);
+            } else {
+                document.getElementById('weather').innerHTML = 'City not found.';
+            }
+        }
+
+        function displayWeather(currentWeather, forecast) {
+            const weatherDiv = document.getElementById('weather');
+            const current = `<h2>Current Weather in ${currentWeather.name}</h2>\n` +
+                             `<p>Temperature: ${currentWeather.main.temp} °C</p>\n` +
+                             `<p>Weather: ${currentWeather.weather[0].description}</p>\n`;
+
+            let forecastHtml = '<h3>5-day Forecast:</h3><ul>';
+            forecast.list.forEach(item => {
+                forecastHtml += `<li>${new Date(item.dt * 1000).toLocaleString()}: ${item.main.temp} °C, ${item.weather[0].description}</li>`;
+            });
+            forecastHtml += '</ul>';
+
+            weatherDiv.innerHTML = current + forecastHtml;
+        }
+    </script>
+</body>
+</html>
